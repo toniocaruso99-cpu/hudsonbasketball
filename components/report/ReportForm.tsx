@@ -2,7 +2,7 @@
 
 import { useState, useSyncExternalStore, useTransition } from "react";
 import { Alert, Button, Card, CardBody, Field, Input, cn } from "@/components/ui";
-import { organizeNotesAction, submitReportAction } from "@/app/[league]/actions";
+import { organizeNotesAction, submitReportAction } from "@/app/(referee)/[league]/actions";
 import {
   EMPTY_ORGANIZED, RATING_KEYS, RATING_META, gameLabel,
   type Flag, type Game, type Organized, type RatingKey,

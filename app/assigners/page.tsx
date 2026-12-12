@@ -8,6 +8,7 @@ import { Badge, Button, ButtonLink, Card, CardBody, CardHeader, CardTitle, Empty
 import { AdminSignIn } from "@/components/report/AdminSignIn";
 import { RatingValue } from "@/components/report/RatingValue";
 import { adminConfigured, isAdmin } from "@/lib/report/admin-auth";
+import { LEAGUE_SLUG } from "@/lib/report/config";
 import { getLeague, listReports } from "@/lib/report/repo";
 import { averages, bySchool } from "@/lib/report/stats";
 import { RATING_KEYS, RATING_META, formatDate, gameLabel } from "@/lib/report/types";
@@ -15,20 +16,19 @@ import { adminSignOutAction, setResolvedAction } from "./actions";
 
 export const metadata: Metadata = { title: "Assigner dashboard" };
 
-export default function AdminPage({ params }: PageProps<"/[league]/admin">) {
+export default function AdminPage() {
   return (
     <Suspense fallback={<PageSkeleton rows={4} />}>
-      <Admin params={params} />
+      <Admin />
     </Suspense>
   );
 }
 
-async function Admin({ params }: Pick<PageProps<"/[league]/admin">, "params">) {
-  const { league: slug } = await params;
+async function Admin() {
   await connection();
-  const league = await getLeague(slug);
+  const league = await getLeague(LEAGUE_SLUG);
   if (!league) notFound();
-  if (!(await isAdmin())) return <AdminSignIn slug={league.slug} configured={adminConfigured()} />;
+  if (!(await isAdmin())) return <AdminSignIn configured={adminConfigured()} />;
 
   const reports = await listReports(league.id);
   const avg = averages(reports);
@@ -44,9 +44,9 @@ async function Admin({ params }: Pick<PageProps<"/[league]/admin">, "params">) {
           <h1 className="mt-1 text-2xl font-semibold tracking-tight">Assigner dashboard</h1>
         </div>
         <div className="flex flex-wrap gap-2">
-          <ButtonLink href={`/${league.slug}/admin/summary`} variant="primary">League report</ButtonLink>
+          <ButtonLink href={"/assigners/summary"} variant="primary">League report</ButtonLink>
           <ButtonLink href={`/${league.slug}`}>Referee form</ButtonLink>
-          <form action={adminSignOutAction.bind(null, league.slug)}><Button type="submit" variant="ghost">Sign out</Button></form>
+          <form action={adminSignOutAction}><Button type="submit" variant="ghost">Sign out</Button></form>
         </div>
       </div>
 
@@ -65,12 +65,12 @@ async function Admin({ params }: Pick<PageProps<"/[league]/admin">, "params">) {
           {open.map((r) => (
             <div key={r.id} className="flex flex-col gap-2 p-4 sm:flex-row sm:items-start sm:justify-between">
               <div className="min-w-0">
-                <Link href={`/${league.slug}/admin/r/${r.id}`} className="text-sm font-medium hover:underline">{gameLabel(r)}</Link>
+                <Link href={`/assigners/r/${r.id}`} className="text-sm font-medium hover:underline">{gameLabel(r)}</Link>
                 <div className="mt-1.5 flex flex-wrap gap-1.5">
                   {r.flags.map((f, i) => <Badge key={i} tone={f.level === "high" ? "bad" : "warn"}>{f.reason}</Badge>)}
                 </div>
               </div>
-              <form action={setResolvedAction.bind(null, league.slug, r.id, true)}>
+              <form action={setResolvedAction.bind(null, r.id, true)}>
                 <Button type="submit" size="sm">Mark handled</Button>
               </form>
             </div>
@@ -115,12 +115,12 @@ async function Admin({ params }: Pick<PageProps<"/[league]/admin">, "params">) {
       <Card>
         <CardHeader><CardTitle>All reports</CardTitle></CardHeader>
         {reports.length === 0 ? (
-          <CardBody><EmptyState title="No reports yet" description={`Share ${league.slug} with your referees.`} /></CardBody>
+          <CardBody><EmptyState title="No reports yet" description={`Share hudsonbasketball.vercel.app/${league.slug} with your referees.`} /></CardBody>
         ) : (
           <ul className="divide-y divide-border">
             {reports.map((r) => (
               <li key={r.id}>
-                <Link href={`/${league.slug}/admin/r/${r.id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-surface-2">
+                <Link href={`/assigners/r/${r.id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-surface-2">
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium">{r.awayTeam} at {r.homeTeam}</p>
                     <p className="text-xs text-fg-muted">{formatDate(r.gameDate)} · {r.refereeName}{r.isSample ? " · sample" : ""}</p>

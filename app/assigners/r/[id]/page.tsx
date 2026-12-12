@@ -6,13 +6,14 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { Badge, Button, Card, CardBody, CardHeader, CardTitle, PageSkeleton } from "@/components/ui";
 import { isAdmin } from "@/lib/report/admin-auth";
+import { LEAGUE_SLUG } from "@/lib/report/config";
 import { getLeague, getReport } from "@/lib/report/repo";
 import { INCIDENT_LABEL, RATING_KEYS, RATING_META, gameLabel } from "@/lib/report/types";
 import { setResolvedAction } from "../../actions";
 
 export const metadata: Metadata = { title: "Report" };
 
-export default function ReportDetailPage({ params }: PageProps<"/[league]/admin/r/[id]">) {
+export default function ReportDetailPage({ params }: PageProps<"/assigners/r/[id]">) {
   return (
     <Suspense fallback={<PageSkeleton rows={4} />}>
       <Detail params={params} />
@@ -22,12 +23,12 @@ export default function ReportDetailPage({ params }: PageProps<"/[league]/admin/
 
 const yn = (v: boolean | null) => (v === null ? "Not mentioned" : v ? "Yes" : "No");
 
-async function Detail({ params }: Pick<PageProps<"/[league]/admin/r/[id]">, "params">) {
-  const { league: slug, id } = await params;
+async function Detail({ params }: Pick<PageProps<"/assigners/r/[id]">, "params">) {
+  const { id } = await params;
   await connection();
-  const league = await getLeague(slug);
+  const league = await getLeague(LEAGUE_SLUG);
   if (!league) notFound();
-  if (!(await isAdmin())) redirect(`/${league.slug}/admin`);
+  if (!(await isAdmin())) redirect("/assigners");
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const r = await getReport(league.id, id);
   if (!r) notFound();
@@ -36,7 +37,7 @@ async function Detail({ params }: Pick<PageProps<"/[league]/admin/r/[id]">, "par
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <Link href={`/${league.slug}/admin`} className="text-sm text-fg-muted hover:text-fg print:hidden">← Dashboard</Link>
+        <Link href="/assigners" className="text-sm text-fg-muted hover:text-fg print:hidden">← Dashboard</Link>
         <h1 className="mt-2 text-xl font-semibold tracking-tight">{gameLabel(r)}</h1>
         <p className="mt-1 text-sm text-fg-muted">
           Filed by {r.refereeName} (<a className="hover:underline" href={`mailto:${r.refereeEmail}`}>{r.refereeEmail}</a>)
@@ -50,7 +51,7 @@ async function Detail({ params }: Pick<PageProps<"/[league]/admin/r/[id]">, "par
             <div className="flex flex-wrap gap-1.5">
               {r.flags.map((f, i) => <Badge key={i} tone={r.flagsResolved ? "neutral" : f.level === "high" ? "bad" : "warn"}>{f.reason}</Badge>)}
             </div>
-            <form action={setResolvedAction.bind(null, league.slug, r.id, !r.flagsResolved)} className="print:hidden">
+            <form action={setResolvedAction.bind(null, r.id, !r.flagsResolved)} className="print:hidden">
               <Button type="submit" size="sm">{r.flagsResolved ? "Reopen" : "Mark handled"}</Button>
             </form>
           </CardBody>

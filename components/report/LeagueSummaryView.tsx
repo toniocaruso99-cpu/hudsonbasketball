@@ -2,12 +2,12 @@
 
 import { useState, useTransition } from "react";
 import { Alert, Button, Card, CardBody, Field, Input } from "@/components/ui";
-import { generateSummaryAction } from "@/app/[league]/admin/actions";
+import { generateSummaryAction } from "@/app/assigners/actions";
 import type { LeagueSummary } from "@/lib/report/ai";
 import { formatDate } from "@/lib/report/types";
 
-export function LeagueSummaryView({ slug, leagueName, defaultFrom, defaultTo, aiEnabled }: {
-  slug: string; leagueName: string; defaultFrom: string; defaultTo: string; aiEnabled: boolean;
+export function LeagueSummaryView({ leagueName, defaultFrom, defaultTo, aiEnabled }: {
+  leagueName: string; defaultFrom: string; defaultTo: string; aiEnabled: boolean;
 }) {
   const [from, setFrom] = useState(defaultFrom);
   const [to, setTo] = useState(defaultTo);
@@ -18,7 +18,7 @@ export function LeagueSummaryView({ slug, leagueName, defaultFrom, defaultTo, ai
   function generate() {
     setError(null);
     startTransition(async () => {
-      const res = await generateSummaryAction(slug, { from, to });
+      const res = await generateSummaryAction({ from, to });
       if (res.ok) setResult({ summary: res.summary, count: res.count, from, to });
       else setError(res.error);
     });

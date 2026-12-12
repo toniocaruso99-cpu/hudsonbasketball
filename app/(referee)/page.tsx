@@ -2,9 +2,9 @@ import Image from "next/image";
 import { ButtonLink, Card, CardBody } from "@/components/ui";
 
 const STEPS: [string, string, string][] = [
-  ["1", "Referees", "Pick the game, tap four ratings and talk for a minute on the way to the car. Check the organised report and send."],
-  ["2", "Assigners", "Safety issues are flagged straight away. Ratings by school and every report in one place."],
-  ["3", "League", "A written report for any period, ready to send to the board in one click."],
+  ["1", "Pick your game", "Tonight's games are already on screen. Tap yours."],
+  ["2", "Rate it", "Four quick taps: coaches, players, table and site."],
+  ["3", "Talk", "Say how it went on the way to the car. Check the report we write for you and send."],
 ];
 
 export default function Home() {
@@ -17,7 +17,7 @@ export default function Home() {
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">HCIAL Varsity Basketball</p>
             <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-balance sm:text-4xl">Every game, reported.</h1>
             <p className="mt-3 text-sm text-white/75 sm:text-base">
-              Post-game reports that write themselves. Speak your notes, and Hudson Basketball turns them into the report the league needs.
+              Post-game reports that write themselves. Speak your notes, and Hudson Basketball turns them into a finished report.
             </p>
             <div className="mt-5 flex flex-wrap justify-center gap-2 sm:justify-start">
               <ButtonLink href="/hcial" variant="primary" className="font-semibold">File a report</ButtonLink>
@@ -39,16 +39,6 @@ export default function Home() {
           </Card>
         ))}
       </section>
-
-      <Card>
-        <CardBody className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <p className="font-semibold">For Dan &amp; Paolo</p>
-            <p className="text-sm text-fg-muted">Flags, ratings by school, every report and the league report.</p>
-          </div>
-          <ButtonLink href="/hcial/admin">Assigner dashboard</ButtonLink>
-        </CardBody>
-      </Card>
     </div>
   );
 }

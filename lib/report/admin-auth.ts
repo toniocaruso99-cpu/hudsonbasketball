@@ -3,11 +3,12 @@ import { createHmac, timingSafeEqual } from "crypto";
 import { cookies } from "next/headers";
 
 /**
- * Assigner access for the sample: one passcode (REPORT_ADMIN_PASSCODE) unlocks the dashboard.
+ * Assigner access: one passcode (REPORT_ADMIN_PASSCODE) unlocks the dashboard.
  * A single shared passcode for the assigners; there are no user accounts.
  * The cookie holds an HMAC of the passcode, so changing the passcode signs everyone out.
  */
-const COOKIE = "gr_admin";
+const COOKIE = "gr_assigner";
+const COOKIE_PATH = "/assigners"; // the referee side never receives it
 
 function secret(): string | null {
   const pass = process.env.REPORT_ADMIN_PASSCODE?.trim();
@@ -35,10 +36,10 @@ export async function signInAdmin(passcode: string): Promise<boolean> {
   const pass = process.env.REPORT_ADMIN_PASSCODE?.trim();
   const s = secret();
   if (!pass || !s || !same(passcode.trim(), pass)) return false;
-  (await cookies()).set(COOKIE, s, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 * 30 });
+  (await cookies()).set(COOKIE, s, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: COOKIE_PATH, maxAge: 60 * 60 * 24 * 30 });
   return true;
 }
 
 export async function signOutAdmin(): Promise<void> {
-  (await cookies()).set(COOKIE, "", { path: "/", maxAge: 0 });
+  (await cookies()).set(COOKIE, "", { path: COOKIE_PATH, maxAge: 0 });
 }

@@ -2,10 +2,10 @@
 
 import { useActionState } from "react";
 import { Alert, Button, Card, CardBody, Field, Input } from "@/components/ui";
-import { adminSignInAction } from "@/app/[league]/admin/actions";
+import { adminSignInAction } from "@/app/assigners/actions";
 
-export function AdminSignIn({ slug, configured }: { slug: string; configured: boolean }) {
-  const [error, action, pending] = useActionState(adminSignInAction.bind(null, slug), null);
+export function AdminSignIn({ configured }: { configured: boolean }) {
+  const [error, action, pending] = useActionState(adminSignInAction, null);
   return (
     <Card className="mx-auto w-full max-w-sm">
       <CardBody>
