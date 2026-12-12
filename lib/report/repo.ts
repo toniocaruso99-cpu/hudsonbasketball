@@ -2,6 +2,7 @@ import "server-only";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import type { Flag, Game, League, Report, SubmitInput } from "./types";
 import { computeFlags } from "./flags";
+import { GAME_WINDOW_DAYS, addDays } from "./games";
 
 /**
  * Data access for Game Report. The gr_* tables have RLS on and no policies, so every call goes
@@ -40,17 +41,20 @@ export async function getLeague(slug: string): Promise<League | null> {
   return data ? toLeague(data as LeagueRow) : null;
 }
 
-/** Games around today (two weeks back, a week ahead), newest first: what a referee is likely reporting on. */
+/** Games a referee could be reporting on: the last GAME_WINDOW_DAYS days up to today. */
 export async function listRecentGames(leagueId: string, today: string): Promise<Game[]> {
-  const d = new Date(`${today}T00:00:00Z`);
-  const from = new Date(d.getTime() - 21 * 86_400_000).toISOString().slice(0, 10);
-  const to = new Date(d.getTime() + 7 * 86_400_000).toISOString().slice(0, 10);
-  const { data, error } = await db()
-    .from("gr_games").select("id, game_date, tip_time, home_team, away_team, level")
-    .eq("league_id", leagueId).gte("game_date", from).lte("game_date", to)
-    .order("game_date", { ascending: false });
-  if (error) throw new Error(error.message);
-  return (data as GameRow[]).map(toGame);
+  const PAGE = 1000; // Supabase returns at most 1000 rows per request, so read in pages.
+  const games: Game[] = [];
+  for (let start = 0; ; start += PAGE) {
+    const { data, error } = await db()
+      .from("gr_games").select("id, game_date, tip_time, home_team, away_team, level")
+      .eq("league_id", leagueId).gte("game_date", addDays(today, -GAME_WINDOW_DAYS)).lte("game_date", today)
+      .order("game_date", { ascending: false }).order("id")
+      .range(start, start + PAGE - 1);
+    if (error) throw new Error(error.message);
+    games.push(...(data as GameRow[]).map(toGame));
+    if (data.length < PAGE) return games;
+  }
 }
 
 export async function insertReport(league: League, input: SubmitInput): Promise<{ id: string; flags: Flag[] }> {

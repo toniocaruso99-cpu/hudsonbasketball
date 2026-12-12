@@ -1,12 +1,13 @@
 "use client";
 
 import { useState, useSyncExternalStore, useTransition } from "react";
-import { Alert, Button, Card, CardBody, Field, Input, Select, cn } from "@/components/ui";
+import { Alert, Button, Card, CardBody, Field, Input, cn } from "@/components/ui";
 import { organizeNotesAction, submitReportAction } from "@/app/[league]/actions";
 import {
   EMPTY_ORGANIZED, RATING_KEYS, RATING_META, gameLabel,
   type Flag, type Game, type Organized, type RatingKey,
 } from "@/lib/report/types";
+import { GamePicker } from "./GamePicker";
 import { VoiceNotes } from "./VoiceNotes";
 import { OrganizedEditor } from "./OrganizedEditor";
 
@@ -36,7 +37,9 @@ function readSavedReferee(): { name?: string; email?: string } | null {
   return savedValue;
 }
 
-export function ReportForm({ slug, games, today, aiEnabled }: { slug: string; games: Game[]; today: string; aiEnabled: boolean }) {
+export function ReportForm({ slug, games, today, hour, aiEnabled }: {
+  slug: string; games: Game[]; today: string; hour: number; aiEnabled: boolean;
+}) {
   const [step, setStep] = useState<Step>("write");
   // Who the referee is, remembered on this device; typing overrides it.
   const saved = useSyncExternalStore(noSubscribe, readSavedReferee, () => null);
@@ -187,23 +190,25 @@ export function ReportForm({ slug, games, today, aiEnabled }: { slug: string; ga
               <Input id="gr-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
             </Field>
           </div>
-          <Field label="Game" htmlFor="gr-game">
-            <Select id="gr-game" value={gameId} onChange={(e) => setGameId(e.target.value)}>
-              <option value="">Pick the game you worked…</option>
-              {games.map((g) => (
-                <option key={g.id} value={g.id}>{gameLabel(g)}{g.gameDate === today ? " (today)" : ""}</option>
-              ))}
-              <option value={OTHER}>My game isn&apos;t listed</option>
-            </Select>
-          </Field>
           {gameId === OTHER ? (
             <div className="grid gap-3 sm:grid-cols-2">
+              <div className="flex items-center justify-between gap-2 sm:col-span-2">
+                <p className="text-sm font-medium">Add your game</p>
+                <button type="button" onClick={() => setGameId("")} className="py-1 text-sm font-medium text-accent-ink hover:underline">Back to the games</button>
+              </div>
               <Field label="Date" htmlFor="gr-date"><Input id="gr-date" type="date" value={custom.gameDate} onChange={(e) => setCustom({ ...custom, gameDate: e.target.value })} /></Field>
               <Field label="Tip time" htmlFor="gr-time"><Input id="gr-time" placeholder="7:00 PM" value={custom.tipTime} onChange={(e) => setCustom({ ...custom, tipTime: e.target.value })} /></Field>
               <Field label="Away team" htmlFor="gr-away"><Input id="gr-away" value={custom.awayTeam} onChange={(e) => setCustom({ ...custom, awayTeam: e.target.value })} /></Field>
               <Field label="Home team" htmlFor="gr-home"><Input id="gr-home" value={custom.homeTeam} onChange={(e) => setCustom({ ...custom, homeTeam: e.target.value })} /></Field>
             </div>
-          ) : null}
+          ) : (
+            <GamePicker
+              games={games} today={today} hour={hour}
+              selected={games.find((g) => g.id === gameId) ?? null}
+              onSelect={setGameId}
+              onNotListed={(day) => { setCustom((c) => ({ ...c, gameDate: day })); setGameId(OTHER); }}
+            />
+          )}
         </CardBody>
       </Card>
 

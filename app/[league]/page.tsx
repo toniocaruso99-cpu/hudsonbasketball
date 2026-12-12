@@ -18,9 +18,14 @@ export default function LeagueReportPage({ params }: PageProps<"/[league]">) {
   );
 }
 
-/** Today's date where the league plays (US Eastern for the sample league). */
-function leagueToday(): string {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(new Date());
+/** The date and hour where the league plays (US Eastern). */
+function leagueNow(): { today: string; hour: number } {
+  const now = new Date();
+  const timeZone = "America/New_York";
+  return {
+    today: new Intl.DateTimeFormat("en-CA", { timeZone }).format(now),
+    hour: Number(new Intl.DateTimeFormat("en-US", { timeZone, hour: "2-digit", hourCycle: "h23" }).format(now)),
+  };
 }
 
 async function LeagueReport({ params }: Pick<PageProps<"/[league]">, "params">) {
@@ -28,7 +33,7 @@ async function LeagueReport({ params }: Pick<PageProps<"/[league]">, "params">) 
   await connection();
   const league = await getLeague(slug);
   if (!league) notFound();
-  const today = leagueToday();
+  const { today, hour } = leagueNow();
   const games = await listRecentGames(league.id, today);
   return (
     <div className="flex flex-col gap-6">
@@ -42,7 +47,7 @@ async function LeagueReport({ params }: Pick<PageProps<"/[league]">, "params">) 
           </Link>
         </p>
       </div>
-      <ReportForm slug={league.slug} games={games} today={today} aiEnabled={aiConfigured()} />
+      <ReportForm slug={league.slug} games={games} today={today} hour={hour} aiEnabled={aiConfigured()} />
     </div>
   );
 }
