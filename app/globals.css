@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /*
- * Hudson Basketball theme tokens. Calm warm-neutral surfaces, one accent (court orange).
+ * Hudson Basketball theme tokens. Neutral surfaces; brand = basketball orange + referee black/white.
  * Use the Tailwind names below (bg-surface, text-fg-muted, border-border, bg-accent ...)
  * instead of raw palette colors so light and dark stay in sync.
  */
@@ -14,10 +14,13 @@
   --fg: #1c1a17;
   --fg-muted: #6b665e;
 
-  --accent: #d9480f;
-  --accent-hover: #9a3412;
-  --accent-fg: #ffffff;
-  --accent-soft: #fdeee4;
+  /* Brand: the logo's basketball orange on referee black and white. */
+  --brand-black: #0b0b0b;
+  --accent: #ff6a00;
+  --accent-hover: #ff8533;
+  --accent-fg: #0b0b0b;
+  --accent-ink: #c2410c; /* orange for text on light surfaces (readable contrast) */
+  --accent-soft: #fff0e5;
   --accent-soft-fg: #9a3412;
 
   --ok-bg: #e6f4ea;
@@ -41,9 +44,10 @@
     --fg: #f2efe9;
     --fg-muted: #a39d93;
 
-    --accent: #fb8a4c;
-    --accent-hover: #fdaa7b;
-    --accent-fg: #1f0f05;
+    --accent: #ff6a00;
+    --accent-hover: #ff8533;
+    --accent-fg: #0b0b0b;
+    --accent-ink: #ff8a3d;
     --accent-soft: #3a2316;
     --accent-soft-fg: #fdba8c;
 
@@ -70,6 +74,8 @@
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
   --color-accent-fg: var(--accent-fg);
+  --color-accent-ink: var(--accent-ink);
+  --color-brand-black: var(--brand-black);
   --color-accent-soft: var(--accent-soft);
   --color-accent-soft-fg: var(--accent-soft-fg);
   --color-ok-bg: var(--ok-bg);
@@ -97,4 +103,9 @@ body {
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+
+/* Referee-shirt stripes, used as a thin band under the header and in the hero. */
+.ref-stripes {
+  background: repeating-linear-gradient(90deg, #0b0b0b 0 14px, #ffffff 14px 28px);
 }

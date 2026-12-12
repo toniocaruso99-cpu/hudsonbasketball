@@ -224,7 +224,7 @@ export function ReportForm({ slug, games, today, aiEnabled }: { slug: string; ga
               Talk like you would to your assigner. {aiEnabled ? "We'll organise it into the report for you." : ""} Try to cover:
             </p>
             <ul className="mt-2 grid gap-1 text-sm text-fg-muted sm:grid-cols-2">
-              {PROMPTS.map((p) => <li key={p} className="flex gap-2"><span aria-hidden className="text-accent">•</span>{p}</li>)}
+              {PROMPTS.map((p) => <li key={p} className="flex gap-2"><span aria-hidden className="text-accent-ink">•</span>{p}</li>)}
             </ul>
           </div>
           <VoiceNotes id="gr-notes" value={notes} onChange={setNotes} disabled={pending} />

@@ -37,7 +37,7 @@ async function LeagueReport({ params }: Pick<PageProps<"/[league]">, "params">) 
         <h1 className="mt-1 text-2xl font-semibold tracking-tight">Game report</h1>
         {league.intro ? <p className="mt-2 text-sm text-fg-muted">{league.intro}</p> : null}
         <p className="mt-2 text-sm">
-          <Link href={`/${league.slug}/notes`} className="font-medium text-accent hover:underline">
+          <Link href={`/${league.slug}/notes`} className="font-medium text-accent-ink hover:underline">
             Heading to a game? Read what other crews said about the site →
           </Link>
         </p>
