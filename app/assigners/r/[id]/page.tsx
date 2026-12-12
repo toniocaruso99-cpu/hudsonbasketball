@@ -100,7 +100,7 @@ async function Detail({ params }: Pick<PageProps<"/assigners/r/[id]">, "params">
         <CardBody className="text-sm">{r.boardSummary || <span className="text-fg-muted">Nothing added.</span>}</CardBody>
       </Card>
       <Card>
-        <CardHeader><CardTitle>For other referees</CardTitle></CardHeader>
+        <CardHeader><CardTitle>Venue tips (shown to all referees)</CardTitle></CardHeader>
         <CardBody className="text-sm">{r.communityNotes || <span className="text-fg-muted">Nothing added.</span>}</CardBody>
       </Card>
       {r.rawNotes ? (

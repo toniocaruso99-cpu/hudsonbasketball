@@ -18,7 +18,7 @@ const PROMPTS = [
   "Locker room: private? locked? big enough?",
   "Were you walked out to your car? Did you need it?",
   "Anything the league board should know",
-  "Tips for the next crew at this site",
+  "Venue tips for the next crew: parking, entrance, table",
 ];
 
 type Step = "write" | "review" | "done";
@@ -56,6 +56,7 @@ export function ReportForm({ slug, games, today, hour, aiEnabled }: {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [flags, setFlags] = useState<Flag[]>([]);
+  const [tipsHeld, setTipsHeld] = useState(false);
   const [pending, startTransition] = useTransition();
 
 
@@ -111,6 +112,7 @@ export function ReportForm({ slug, games, today, hour, aiEnabled }: {
       });
       if (res.ok) {
         setFlags(res.flags);
+        setTipsHeld(res.tipsHeld);
         setStep("done");
         window.scrollTo({ top: 0, behavior: "smooth" });
       } else {
@@ -137,6 +139,11 @@ export function ReportForm({ slug, games, today, hour, aiEnabled }: {
           ) : (
             <p className="text-sm text-fg-muted">Your assigners can see it now.</p>
           )}
+          {tipsHeld ? (
+            <p className="max-w-md text-sm text-fg-muted">
+              Some of your tips for other referees weren&apos;t published: those only cover the venue and the table. Your assigners can still see them.
+            </p>
+          ) : null}
           <Button onClick={reset} className="mt-2">File another report</Button>
         </CardBody>
       </Card>

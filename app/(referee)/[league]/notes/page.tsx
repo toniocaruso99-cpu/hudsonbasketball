@@ -32,10 +32,10 @@ async function Notes({ params }: Pick<PageProps<"/[league]/notes">, "params">) {
       <div>
         <Link href={`/${league.slug}`} className="text-sm text-fg-muted hover:text-fg">← File a report</Link>
         <h1 className="mt-2 text-2xl font-semibold tracking-tight">Pre-game notes</h1>
-        <p className="mt-1 text-sm text-fg-muted">What crews told other referees about each site in {league.shortName}, newest first.</p>
+        <p className="mt-1 text-sm text-fg-muted">Practical tips about each venue and its table crew in {league.shortName}, newest first.</p>
       </div>
       {schools.length === 0 ? (
-        <EmptyState title="No notes yet" description="Notes for other referees appear here once crews file reports." />
+        <EmptyState title="No notes yet" description="Venue tips appear here once crews file reports." />
       ) : (
         schools.map((school) => (
           <Card key={school}>

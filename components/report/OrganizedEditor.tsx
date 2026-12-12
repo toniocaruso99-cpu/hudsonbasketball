@@ -97,7 +97,7 @@ export function OrganizedEditor({ value, onChange, highlightMissing }: { value: 
           <Field label={<>Summary for the league board<Missing show={highlightMissing && !value.boardSummary.trim()} /></>} htmlFor="gr-bs" hint="Good or bad news the board should know, to help the league improve.">
             <Textarea id="gr-bs" value={value.boardSummary} onChange={(e) => set("boardSummary", e.target.value)} rows={3} />
           </Field>
-          <Field label="Notes for other referees" htmlFor="gr-cn" hint="Shown to crews heading to this site: table quirks, parking, pre-game topics.">
+          <Field label="Venue tips for other referees" htmlFor="gr-cn" hint="Venue and table only: parking, entrance, locker room, shot clock, scorer. Nothing about coaches or players.">
             <Textarea id="gr-cn" value={value.communityNotes} onChange={(e) => set("communityNotes", e.target.value)} rows={2} />
           </Field>
         </CardBody>
